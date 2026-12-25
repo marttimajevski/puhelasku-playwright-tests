@@ -1,14 +1,42 @@
-const { test, expect } = require('@playwright/test');
+﻿const { test, expect } = require('@playwright/test');
 
-test('PuheLasku etusivu ja hinnoittelu latautuvat oikein', async ({ page }) => {
-  await page.goto('https://puhelasku.fi');
+const BASE_URL = 'https://www.puhelasku.fi';
+const ALL_PAGES = [
+  '/',
+  '/puhelasku.html',
+  '/tarjoukset.html',
+  '/hinta-arvio.html',
+  '/tietosuoja.html',
+  '/dpa.html',
+  '/kayttoehdot.html'
+];
 
-  // 1. Tarkistetaan että sivun otsikko sisältää PuheLasku-nimen
-  await expect(page).toHaveTitle(/PuheLasku/);
+test('Kaikki sivut latautuvat virheettä (status 200)', async ({ page }) => {
+  for (const path of ALL_PAGES) {
+    const response = await page.goto(BASE_URL + path);
+    expect(response.status()).toBe(200);
+  }
+});
 
-  // 2. Tarkistetaan että perustajajäsenyyden hinta näkyy oikein
-  await expect(page.getByText('24,90 € / kk')).toBeVisible();
+test('Etusivulta on suora linkki PuheLasku-sivulle', async ({ page }) => {
+  await page.goto(BASE_URL + '/');
+  const link = page.locator('a[href="puhelasku.html"]:visible').first();
+  await expect(link).toBeVisible();
+});
 
-  // 3. Tarkistetaan että 3 maksuttoman laskun/tarjouksen kokeilu näkyy
-  await expect(page.getByText('Kokeile 3 laskua tai 3 tarjousta veloituksetta')).toBeVisible();
+test('Älykäs nappi antaa web-testilinkin tietokoneen selaimessa', async ({ page }) => {
+  await page.goto(BASE_URL + '/');
+  const btn = page.locator('.smart-test-link').first();
+  await expect(btn).toHaveAttribute('href', 'https://play.google.com/apps/testing/com.emergent.puhelaskumvp.uv866t');
+});
+
+test('Älykäs nappi antaa Play Kauppa -linkin Android-laitteella', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+  });
+  const page = await context.newPage();
+  await page.goto(BASE_URL + '/');
+  const btn = page.locator('.smart-test-link').first();
+  await expect(btn).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.emergent.puhelaskumvp.uv866t');
+  await context.close();
 });
