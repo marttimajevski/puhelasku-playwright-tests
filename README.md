@@ -2,7 +2,8 @@
 Building AI course project
 
 **Live site & closed test:** [https://www.puhelasku.fi](https://www.puhelasku.fi)
-**Automated E2E tests:** [https://github.com](https://github.com)
+**Automated E2E tests:** [https://github.com](https://github.com)  
+**Suomeksi:** [README.fi.md](README.fi.md)
 
 ## Summary
 PuheLasku is a voice-first invoicing and quoting mobile and web application built for independent tradespeople and contractors. Instead of typing invoices on a computer late in the evening, users speak the job details into their phone right at the work site. The system turns the speech into structured quote or invoice rows, estimates hours and materials when needed, and lets the customer approve the quote via a simple link.
@@ -30,3 +31,4 @@ Next, I plan to make the work estimator learn from each contractor's own past qu
 
 ## Acknowledgments
 Developed as part of the PuheLasku service and submitted as a final project for the Building AI course by the University of Helsinki and Reaktor.
+
