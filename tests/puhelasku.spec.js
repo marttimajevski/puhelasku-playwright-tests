@@ -11,11 +11,18 @@ const ALL_PAGES = [
   '/kayttoehdot.html'
 ];
 
-test('Kaikki sivut latautuvat virheettä (status 200)', async ({ page }) => {
+test('Kaikki sivut latautuvat virheettä (status 200) ja sisältävät canonical-tagin', async ({ page }) => {
   for (const path of ALL_PAGES) {
     const response = await page.goto(BASE_URL + path);
     expect(response.status()).toBe(200);
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveAttribute('href', BASE_URL + path);
   }
+});
+
+test('Uudelleenohjaus ohjaa ilman www-etuliitettä tulevan liikenteen https://www-osoitteeseen', async ({ page }) => {
+  await page.goto('http://puhelasku.fi');
+  expect(page.url()).toBe(BASE_URL + '/');
 });
 
 test('Etusivulta on suora linkki PuheLasku-sivulle', async ({ page }) => {
