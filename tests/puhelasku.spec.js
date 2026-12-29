@@ -1,6 +1,7 @@
 ﻿const { test, expect } = require('@playwright/test');
 
 const BASE_URL = 'https://www.puhelasku.fi';
+const checkedUrls = new Set();
 const ALL_PAGES = [
   '/',
   '/puhelasku.html',
@@ -46,6 +47,11 @@ test('Kaikkien sivujen sisäiset linkit palauttavat statuskoodin 200', async ({ 
     });
 
     for (const url of links) {
+      if (checkedUrls.has(url)) {
+        continue;
+      }
+
+      checkedUrls.add(url);
       const response = await request.get(url);
       expect(response.status(), `Sivun ${path} sisäinen linkki ${url}`).toBe(200);
     }
@@ -53,19 +59,28 @@ test('Kaikkien sivujen sisäiset linkit palauttavat statuskoodin 200', async ({ 
 });
 
 test('Jokaisella sivulla on uniikki title ja meta description', async ({ page }) => {
-  const titles = [];
-  const descriptions = [];
+  const seenTitles = new Map();
+  const seenDescriptions = new Map();
 
   for (const path of ALL_PAGES) {
     await page.goto(BASE_URL + path);
-    titles.push((await page.title()).trim());
-    descriptions.push((await page.locator('meta[name="description"]').getAttribute('content') || '').trim());
-  }
+    const title = (await page.title()).trim();
+    const description = (await page.locator('meta[name="description"]').getAttribute('content') || '').trim();
 
-  expect(titles.every(Boolean), 'Jokaisella sivulla pitää olla title').toBe(true);
-  expect(new Set(titles).size, 'Title-arvojen pitää olla uniikkeja').toBe(ALL_PAGES.length);
-  expect(descriptions.every(Boolean), 'Jokaisella sivulla pitää olla meta description').toBe(true);
-  expect(new Set(descriptions).size, 'Meta description -arvojen pitää olla uniikkeja').toBe(ALL_PAGES.length);
+    expect(title, `Sivulta ${path} puuttuu title`).toBeTruthy();
+    expect(
+      seenTitles.has(title),
+      `Sivulla ${path} on sama title kuin sivulla ${seenTitles.get(title)}`
+    ).toBe(false);
+    seenTitles.set(title, path);
+
+    expect(description, `Sivulta ${path} puuttuu meta description`).toBeTruthy();
+    expect(
+      seenDescriptions.has(description),
+      `Sivulla ${path} on sama meta description kuin sivulla ${seenDescriptions.get(description)}`
+    ).toBe(false);
+    seenDescriptions.set(description, path);
+  }
 });
 
 test('Kaikki sivujen kuvat latautuvat virheettä', async ({ page }) => {
@@ -75,10 +90,15 @@ test('Kaikki sivujen kuvat latautuvat virheettä', async ({ page }) => {
 
     for (const image of images) {
       await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate((element) => element.complete)).toBe(true);
+      const src = await image.getAttribute('src');
+      const errorMessage = `Kuva ${src} ei latautunut sivulla ${path}`;
+      await expect.poll(
+        () => image.evaluate((element) => element.complete),
+        { message: errorMessage }
+      ).toBe(true);
       expect(
         await image.evaluate((element) => element.naturalWidth),
-        `Kuva ei latautunut sivulla ${path}`
+        errorMessage
       ).toBeGreaterThan(0);
     }
   }
