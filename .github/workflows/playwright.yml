@@ -13,5 +13,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps
       - run: npx playwright test --project=chromium --reporter=list
