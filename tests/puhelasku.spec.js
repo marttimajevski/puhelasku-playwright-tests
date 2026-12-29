@@ -21,9 +21,20 @@ test('Kaikki sivut latautuvat virheettä (status 200) ja sisältävät canonical
   }
 });
 
-test('Uudelleenohjaus ohjaa ilman www-etuliitettä tulevan liikenteen https://www-osoitteeseen', async ({ page }) => {
-  await page.goto('http://puhelasku.fi');
-  expect(page.url()).toBe(BASE_URL + '/');
+test('Uudelleenohjaus ohjaa suoraan vastaavaan HTTPS-osoitteeseen', async ({ request }) => {
+  const redirects = [
+    ['http://puhelasku.fi', BASE_URL + '/'],
+    ['https://puhelasku.fi', BASE_URL + '/'],
+    ['http://www.puhelasku.fi', BASE_URL + '/'],
+    ['https://puhelasku.fi/puhelasku.html', BASE_URL + '/puhelasku.html']
+  ];
+
+  for (const [source, destination] of redirects) {
+    const response = await request.get(source, { maxRedirects: 0 });
+    expect(response.status(), `Osoite ${source} ei palauttanut uudelleenohjausta`).toBeGreaterThanOrEqual(300);
+    expect(response.status(), `Osoitteen ${source} vastaus ei ollut uudelleenohjaus`).toBeLessThan(400);
+    expect(new URL(response.headers().location, source).href).toBe(destination);
+  }
 });
 
 test('Etusivulta on suora linkki PuheLasku-sivulle', async ({ page }) => {
