@@ -114,6 +114,51 @@ test('Kaikki sivujen kuvat latautuvat virheettä', async ({ page }) => {
   }
 });
 
+test('Mobiilinäkymässä sivuilla ei ole vaakasuuntaista vieritystä ja etusivun valikko avautuu', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await context.newPage();
+
+  try {
+    for (const path of ALL_PAGES) {
+      await page.goto(BASE_URL + path);
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth
+      }));
+
+      expect(
+        scrollWidth,
+        `Sivulla ${path} on vaakasuuntaista ylivuotoa (${scrollWidth}px > ${clientWidth}px)`
+      ).toBeLessThanOrEqual(clientWidth);
+    }
+
+    await page.goto(BASE_URL + '/');
+    const menuButton = page.locator(
+      'button[aria-label*="menu" i], button[aria-label*="valikko" i], ' +
+      'button[title*="menu" i], button[title*="valikko" i], button[aria-controls], ' +
+      'button[aria-expanded], button[class*="menu" i], button[id*="menu" i]'
+    ).first();
+
+    if (await menuButton.count()) {
+      await expect(menuButton).toBeVisible();
+      const controlledId = await menuButton.getAttribute('aria-controls');
+      const hasExpandedState = await menuButton.getAttribute('aria-expanded') !== null;
+
+      await menuButton.click();
+
+      if (hasExpandedState) {
+        await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+      } else if (controlledId) {
+        await expect(page.locator(`[id="${controlledId}"]`)).toBeVisible();
+      } else {
+        await expect(page.locator('nav:visible').first()).toBeVisible();
+      }
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test('Älykäs nappi antaa web-testilinkin tietokoneen selaimessa', async ({ page }) => {
   await page.goto(BASE_URL + '/');
   const btn = page.locator('.smart-test-link').first();
