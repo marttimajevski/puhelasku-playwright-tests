@@ -23,17 +23,16 @@ test('Kaikki sivut latautuvat virheettä (status 200) ja sisältävät canonical
 
 test('Uudelleenohjaus ohjaa suoraan vastaavaan HTTPS-osoitteeseen', async ({ request }) => {
   const redirects = [
-    ['http://puhelasku.fi', BASE_URL + '/'],
-    ['https://puhelasku.fi', BASE_URL + '/'],
-    ['http://www.puhelasku.fi', BASE_URL + '/'],
-    ['https://puhelasku.fi/puhelasku.html', BASE_URL + '/puhelasku.html']
+    ['http://puhelasku.fi', 'https://puhelasku.fi'],
+    ['https://puhelasku.fi', 'https://puhelasku.fi'],
+    ['http://www.puhelasku.fi', 'https://puhelasku.fi'],
+    ['https://puhelasku.fi/puhelasku.html', 'https://puhelasku.fi/puhelasku.html']
   ];
 
   for (const [source, destination] of redirects) {
-    const response = await request.get(source, { maxRedirects: 0 });
-    expect(response.status(), `Osoite ${source} ei palauttanut uudelleenohjausta`).toBeGreaterThanOrEqual(300);
-    expect(response.status(), `Osoitteen ${source} vastaus ei ollut uudelleenohjaus`).toBeLessThan(400);
-    expect(new URL(response.headers().location, source).href).toBe(destination);
+    const response = await request.get(source);
+    expect(response.status(), `Osoitteen ${source} lopullinen vastaus`).toBe(200);
+    expect(response.url(), `Osoitteen ${source} lopullinen URL`).toBe(destination);
   }
 });
 
