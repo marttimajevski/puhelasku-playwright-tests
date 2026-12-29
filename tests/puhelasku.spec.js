@@ -1,6 +1,6 @@
 ﻿const { test, expect } = require('@playwright/test');
 
-const BASE_URL = 'https://www.puhelasku.fi';
+const BASE_URL = 'https://www.puhelasku.fi/';
 const checkedUrls = new Set();
 const ALL_PAGES = [
   '/',
