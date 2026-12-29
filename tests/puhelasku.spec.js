@@ -23,9 +23,9 @@ test('Kaikki sivut latautuvat virheettä (status 200) ja sisältävät canonical
 
 test('Uudelleenohjaus ohjaa suoraan vastaavaan HTTPS-osoitteeseen', async ({ request }) => {
   const redirects = [
-    ['http://puhelasku.fi', 'https://www.puhelasku.fi'],
-    ['https://puhelasku.fi', 'https://www.puhelasku.fi'],
-    ['http://www.puhelasku.fi', 'https://www.puhelasku.fi'],
+    ['http://puhelasku.fi', 'https://www.puhelasku.fi/'],
+    ['https://puhelasku.fi', 'https://www.puhelasku.fi/'],
+    ['http://www.puhelasku.fi', 'https://www.puhelasku.fi/'],
     ['https://puhelasku.fi/puhelasku.html', 'https://www.puhelasku.fi/puhelasku.html']
   ];
 
